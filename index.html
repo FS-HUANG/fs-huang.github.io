@@ -1,0 +1,872 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>黃富祥 | 全端工程師 - 影像處理 & 機器學習</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    animation: {
+                        'gradient': 'gradient 8s linear infinite',
+                        'float': 'float 3s ease-in-out infinite',
+                        'pulse-slow': 'pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                    },
+                    keyframes: {
+                        gradient: {
+                            '0%, 100%': {
+                                'background-size': '200% 200%',
+                                'background-position': 'left center'
+                            },
+                            '50%': {
+                                'background-size': '200% 200%',
+                                'background-position': 'right center'
+                            },
+                        },
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0px)' },
+                            '50%': { transform: 'translateY(-20px)' },
+                        }
+                    },
+                }
+            }
+        }
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;600;700;800&display=swap');
+        
+        * {
+            font-family: 'Inter', 'Noto Sans TC', sans-serif;
+        }
+        
+        .gradient-bg {
+            background: linear-gradient(-45deg, #0f172a, #1e293b, #0c4a6e, #164e63);
+            background-size: 400% 400%;
+            animation: gradient 15s ease infinite;
+        }
+        
+        @keyframes gradient {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        
+        .glass {
+            background: rgba(15, 23, 42, 0.7);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(6, 182, 212, 0.2);
+        }
+        
+        .scroll-smooth {
+            scroll-behavior: smooth;
+        }
+        
+        /* 平滑滾動 */
+        html {
+            scroll-behavior: smooth;
+        }
+        
+        .tech-border {
+            border: 1px solid rgba(6, 182, 212, 0.3);
+            box-shadow: 0 0 20px rgba(6, 182, 212, 0.1);
+        }
+        
+        .tech-border:hover {
+            border-color: rgba(6, 182, 212, 0.6);
+            box-shadow: 0 0 30px rgba(6, 182, 212, 0.2);
+        }
+    </style>
+</head>
+<body class="bg-slate-950 text-gray-100 scroll-smooth">
+    
+    <nav class="fixed top-0 w-full z-50 glass">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <div class="flex-shrink-0">
+                    <span class="text-2xl font-bold bg-gradient-to-r from-cyan-400 to-blue-500 bg-clip-text text-transparent">
+                        歡迎來到我的個人網站
+                    </span>
+                </div>
+                <div class="hidden md:block">
+                    <div class="ml-10 flex items-baseline space-x-8">
+                        <a href="#about" class="hover:text-cyan-400 transition duration-300 text-sm font-medium">關於我</a>
+                        <a href="#experience" class="hover:text-cyan-400 transition duration-300 text-sm font-medium">工作經歷</a>
+                        <a href="#education" class="hover:text-cyan-400 transition duration-300 text-sm font-medium">學歷</a>
+                        <a href="#skills" class="hover:text-cyan-400 transition duration-300 text-sm font-medium">專長技能</a>
+                        <a href="#projects" class="hover:text-cyan-400 transition duration-300 text-sm font-medium">研究作品</a>
+                        <a href="#contact" class="hover:text-cyan-400 transition duration-300 text-sm font-medium">聯絡方式</a>
+                    </div>
+                </div>
+                <div class="md:hidden">
+                    <button id="mobile-menu-button" class="text-gray-300 hover:text-white">
+                        <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+        <div id="mobile-menu" class="hidden md:hidden glass">
+            <div class="px-2 pt-2 pb-3 space-y-1 sm:px-3">
+                <a href="#about" class="block px-3 py-2 hover:text-cyan-400 transition duration-300">關於我</a>
+                <a href="#experience" class="block px-3 py-2 hover:text-cyan-400 transition duration-300">工作經歷</a>
+                <a href="#education" class="block px-3 py-2 hover:text-cyan-400 transition duration-300">學歷</a>
+                <a href="#skills" class="block px-3 py-2 hover:text-cyan-400 transition duration-300">專長技能</a>
+                <a href="#projects" class="block px-3 py-2 hover:text-cyan-400 transition duration-300">研究作品</a>
+                <a href="#contact" class="block px-3 py-2 hover:text-cyan-400 transition duration-300">聯絡方式</a>
+            </div>
+        </div>
+    </nav>
+
+    <section class="min-h-screen flex items-center justify-center gradient-bg relative overflow-hidden">
+        <div class="absolute inset-0 opacity-20">
+            <div class="absolute top-20 left-10 w-72 h-72 bg-cyan-500 rounded-full mix-blend-multiply filter blur-xl animate-float"></div>
+            <div class="absolute bottom-20 right-10 w-72 h-72 bg-blue-500 rounded-full mix-blend-multiply filter blur-xl animate-float" style="animation-delay: 1s;"></div>
+            <div class="absolute top-40 right-20 w-72 h-72 bg-slate-500 rounded-full mix-blend-multiply filter blur-xl animate-float" style="animation-delay: 2s;"></div>
+        </div>
+        <div class="text-center z-10 px-4">
+            <div class="mb-10">
+                <span class="px-4 py-3 bg-cyan-500/10 border border-cyan-500/30 rounded-full text-cyan-400 text-sm font-medium">
+                    全端工程師 · 影像處理 · 機器學習
+                </span>
+            </div>
+            <h1 class="text-5xl md:text-7xl font-bold mb-6">
+                你好，我是 <span class="bg-gradient-to-r from-cyan-400 to-blue-500 bg-clip-text text-transparent">黃富祥</span>
+            </h1>
+            <p class="text-lg md:text-xl mb-8 text-gray-300 font-light max-w-3xl mx-auto">
+                專注於影像處理與機器學習應用，熟悉 Python、OpenCV 與深度學習框架
+            </p>
+            <div class="flex gap-4 justify-center flex-wrap">
+                <a href="#projects" class="px-8 py-3 bg-cyan-500 text-slate-950 rounded-lg font-semibold hover:bg-cyan-400 hover:scale-105 transition duration-300 shadow-lg shadow-cyan-500/50">
+                    查看研究成果
+                </a>
+                <a href="#contact" class="px-8 py-3 glass text-cyan-400 border border-cyan-500/50 rounded-lg font-semibold hover:bg-cyan-500/10 hover:scale-105 transition duration-300">
+                    聯絡我
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <section id="about" class="min-h-screen flex items-center bg-slate-950 py-32">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
+            <h2 class="text-4xl md:text-5xl font-bold mb-12 text-center bg-gradient-to-r from-cyan-400 to-blue-500 bg-clip-text text-transparent">
+                關於我
+            </h2>
+            <div class="grid md:grid-cols-2 gap-12 items-center">
+                <div class="space-y-6">
+                    <p class="text-lg text-gray-300 leading-relaxed">
+                        我是黃富祥，畢業於國立臺北教育大學資訊科學系，並取得國立師範大學資訊工程學系碩士學位。碩士期間，我主要研究<span class="text-cyan-400 font-semibold">影像處理與機器學習應用</span>，專注於影像校正與自動化分析相關主題。
+                    </p>
+                    
+                    <p class="text-lg text-gray-300 leading-relaxed">
+                        除了工程師的身分，我也是一名<span class="text-cyan-400 font-semibold">排球愛好者</span>。正是這份對運動的熱愛，啟發了我的碩士研究方向。在比賽與練習中，我觀察到戰術分析往往需要耗費大量人力進行紀錄，因此我決定結合<span class="text-cyan-400 font-semibold">電腦視覺專長</span>，開發能自動化校正場地與追蹤球員的系統。這不僅是學術研究，更是我希望能回饋給排球社群的實際應用。
+                    </p>
+
+                    <p class="text-lg text-gray-300 leading-relaxed">
+                        我喜歡在團隊中合作解題，樂於溝通並分享想法。我相信良好的團隊能激發更高的效率與創意，也能在討論中讓每個成員成長。對我而言，<span class="text-cyan-400 font-semibold">AI 與影像技術的結合</span>是一個充滿潛力的領域，我期望能將過去的研究經驗延伸至實務應用。
+                    </p>
+                    <div class="flex gap-4 pt-6">
+                        <a href="https://github.com/fs-huang" target="_blank" class="w-12 h-12 flex items-center justify-center rounded-lg bg-gradient-to-r from-cyan-500 to-blue-600 hover:scale-110 transition duration-300 shadow-lg shadow-cyan-500/50">
+                            <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/>
+                            </svg>
+                        </a>
+                        <a href="https://www.linkedin.com/in/fshuang" target="_blank" class="w-12 h-12 flex items-center justify-center rounded-lg bg-gradient-to-r from-cyan-500 to-blue-600 hover:scale-110 transition duration-300 shadow-lg shadow-cyan-500/50">
+                            <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z"/>
+                            </svg>
+                        </a>
+                        <a href="mailto:huang96061@email.com" class="w-12 h-12 flex items-center justify-center rounded-lg bg-gradient-to-r from-cyan-500 to-blue-600 hover:scale-110 transition duration-300 shadow-lg shadow-cyan-500/50">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+                            </svg>
+                        </a>
+                    </div>
+                </div>
+                <div class="relative my-8 md:my-0">
+                    <div class="w-full h-[550px] rounded-2xl bg-gradient-to-br from-cyan-500/20 to-blue-600/20 absolute -top-4 -left-4 tech-border -z-10"></div>
+                    <div class="w-full h-[550px] rounded-2xl bg-slate-900 flex items-center justify-center relative tech-border overflow-hidden group">
+                        <div class="absolute inset-0 bg-gradient-to-t from-slate-950/50 via-transparent to-transparent z-10 pointer-events-none group-hover:opacity-50 transition-opacity duration-500"></div>
+                        <img
+                            src="img/profile.jpg"
+                            alt="黃富祥"
+                            class="w-full h-full object-cover object-center opacity-90 group-hover:opacity-100 group-hover:scale-105 transition duration-500 ease-in-out"
+                        >
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="experience" class="min-h-screen flex items-center bg-slate-900 py-20">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
+            <h2 class="text-4xl md:text-5xl font-bold mb-12 text-center bg-gradient-to-r from-cyan-400 to-blue-500 bg-clip-text text-transparent">
+                工作經歷
+            </h2>
+            <div class="space-y-8 max-w-4xl mx-auto">
+                <div class="bg-slate-950 rounded-xl p-8 tech-border transition duration-300">
+                    <div class="flex flex-col md:flex-row md:items-center md:justify-between mb-4">
+                        <div>
+                            <h3 class="text-2xl font-bold text-cyan-400">網頁前端工程師</h3>
+                            <p class="text-gray-400 mt-1">國立臺灣師範大學資訊工程學系</p>
+                        </div>
+                        <div class="flex items-center gap-2 mt-2 md:mt-0">
+                            <span class="px-3 py-1 bg-green-500/10 border border-green-500/30 rounded-full text-green-400 text-xs font-medium">
+                                在職中
+                            </span>
+                            <span class="text-gray-500">2025/8 - 現在</span>
+                        </div>
+                    </div>
+                    <ul class="space-y-3 text-gray-300">
+                        <li class="flex items-start">
+                            <span class="text-cyan-400 mr-3 mt-1 text-xl">›</span>
+                            <span>熟悉 <span class="text-cyan-400 font-semibold">HTML5、CSS3 及 JavaScript</span>，能夠有效進行 DOM 操作與事件處理</span>
+                        </li>
+                        <li class="flex items-start">
+                            <span class="text-cyan-400 mr-3 mt-1 text-xl">›</span>
+                            <span>設計<span class="text-cyan-400 font-semibold">響應式介面</span>，兼顧跨裝置兼容性與視覺一致性</span>
+                        </li>
+                        <li class="flex items-start">
+                            <span class="text-cyan-400 mr-3 mt-1 text-xl">›</span>
+                            <span>協助開發教育相關網頁應用，提升學習體驗</span>
+                        </li>
+                    </ul>
+                    <div class="flex flex-wrap gap-2 mt-6">
+                        <span class="px-3 py-1 bg-cyan-500/10 border border-cyan-500/30 rounded-full text-cyan-400 text-xs">#HTML5</span>
+                        <span class="px-3 py-1 bg-cyan-500/10 border border-cyan-500/30 rounded-full text-cyan-400 text-xs">#CSS3</span>
+                        <span class="px-3 py-1 bg-cyan-500/10 border border-cyan-500/30 rounded-full text-cyan-400 text-xs">#JavaScript</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="education" class="min-h-screen flex items-center bg-slate-950 py-20">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
+            <h2 class="text-4xl md:text-5xl font-bold mb-12 text-center bg-gradient-to-r from-cyan-400 to-blue-500 bg-clip-text text-transparent">
+                學歷
+            </h2>
+            <div class="space-y-8 max-w-4xl mx-auto">
+                <div class="bg-slate-900 rounded-xl p-8 tech-border transition duration-300">
+                    <div class="flex flex-col md:flex-row md:items-center md:justify-between mb-4">
+                        <div>
+                            <h3 class="text-2xl font-bold text-cyan-400">國立臺灣師範大學</h3>
+                            <p class="text-gray-300 mt-2 text-lg">資訊工程學系 · 碩士</p>
+                        </div>
+                        <span class="text-gray-500 mt-2 md:mt-0">2023/9 - 2025/7</span>
+                    </div>
+                    <p class="text-gray-300 mt-4">
+                        <span class="text-cyan-400 font-semibold">研究方向：</span>影像處理與機器學習應用，專注於影像校正與自動化分析
+                    </p>
+                    <p class="text-gray-300 mt-2">
+                        <span class="text-cyan-400 font-semibold">論文題目：</span>排球比賽轉播影像之場地自動分割與幾何校正研究
+                    </p>
+                </div>
+
+                <div class="bg-slate-900 rounded-xl p-8 tech-border transition duration-300">
+                    <div class="flex flex-col md:flex-row md:items-center md:justify-between mb-4">
+                        <div>
+                            <h3 class="text-2xl font-bold text-cyan-400">國立臺北教育大學</h3>
+                            <p class="text-gray-300 mt-2 text-lg">資訊科學系 · 學士</p>
+                        </div>
+                        <span class="text-gray-500 mt-2 md:mt-0">2019/9 - 2023/6</span>
+                    </div>
+                    <p class="text-gray-300 mt-4">
+                        <span class="text-cyan-400 font-semibold">畢業專題：</span>排球戰術追蹤之研究
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="skills" class="min-h-screen flex items-center bg-slate-900 py-32">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
+            <h2 class="text-4xl md:text-5xl font-bold mb-12 text-center bg-gradient-to-r from-cyan-400 to-blue-500 bg-clip-text text-transparent">
+                專長技能
+            </h2>
+            <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <div class="bg-slate-950 rounded-xl p-8 tech-border transition duration-300">
+                    <div class="w-12 h-12 bg-gradient-to-r from-cyan-500 to-blue-600 rounded-lg flex items-center justify-center mb-4 shadow-lg shadow-cyan-500/50">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2zM9 9h6v6H9V9z"/>
+                        </svg>
+                    </div>
+                    <h3 class="text-xl font-bold mb-4 text-cyan-400">Python & 機器學習</h3>
+                    <ul class="space-y-3 text-gray-300 text-sm">
+                        <li class="flex items-start">
+                            <span class="w-2 h-2 bg-cyan-500 rounded-full mr-3 mt-2 flex-shrink-0"></span>
+                            <span>資料處理與分析（Pandas, NumPy）</span>
+                        </li>
+                        <li class="flex items-start">
+                            <span class="w-2 h-2 bg-cyan-500 rounded-full mr-3 mt-2 flex-shrink-0"></span>
+                            <span>資料視覺化（Matplotlib）</span>
+                        </li>
+                        <li class="flex items-start">
+                            <span class="w-2 h-2 bg-cyan-500 rounded-full mr-3 mt-2 flex-shrink-0"></span>
+                            <span>機器學習／深度學習（scikit-learn, PyTorch, TensorFlow, Keras）</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="bg-slate-950 rounded-xl p-8 tech-border transition duration-300">
+                    <div class="w-12 h-12 bg-gradient-to-r from-blue-500 to-cyan-600 rounded-lg flex items-center justify-center mb-4 shadow-lg shadow-blue-500/50">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+                        </svg>
+                    </div>
+                    <h3 class="text-xl font-bold mb-4 text-blue-400">影像處理與電腦視覺</h3>
+                    <ul class="space-y-3 text-gray-300 text-sm">
+                        <li class="flex items-start">
+                            <span class="w-2 h-2 bg-blue-500 rounded-full mr-3 mt-2 flex-shrink-0"></span>
+                            <span>影像處理與電腦視覺（OpenCV）</span>
+                        </li>
+                        <li class="flex items-start">
+                            <span class="w-2 h-2 bg-blue-500 rounded-full mr-3 mt-2 flex-shrink-0"></span>
+                            <span>物件偵測與追蹤（YOLO 系列）</span>
+                        </li>
+                        <li class="flex items-start">
+                            <span class="w-2 h-2 bg-blue-500 rounded-full mr-3 mt-2 flex-shrink-0"></span>
+                            <span>影像分割與幾何校正</span>
+                        </li>
+                        <li class="flex items-start">
+                            <span class="w-2 h-2 bg-blue-500 rounded-full mr-3 mt-2 flex-shrink-0"></span>
+                            <span>圖形化介面開發（Qt）</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="bg-slate-950 rounded-xl p-8 tech-border transition duration-300">
+                    <div class="w-12 h-12 bg-gradient-to-r from-cyan-500 to-blue-600 rounded-lg flex items-center justify-center mb-4 shadow-lg shadow-cyan-500/50">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"/>
+                        </svg>
+                    </div>
+                    <h3 class="text-xl font-bold mb-4 text-cyan-400">Web 開發</h3>
+                    <ul class="space-y-3 text-gray-300 text-sm">
+                        <li class="flex items-start">
+                            <span class="w-2 h-2 bg-cyan-500 rounded-full mr-3 mt-2 flex-shrink-0"></span>
+                            <span>HTML5 / CSS3</span>
+                        </li>
+                        <li class="flex items-start">
+                            <span class="w-2 h-2 bg-cyan-500 rounded-full mr-3 mt-2 flex-shrink-0"></span>
+                            <span>JavaScript</span>
+                        </li>
+                        <li class="flex items-start">
+                            <span class="w-2 h-2 bg-cyan-500 rounded-full mr-3 mt-2 flex-shrink-0"></span>
+                            <span>響應式網頁設計</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="bg-slate-950 rounded-xl p-8 tech-border transition duration-300">
+                    <div class="w-12 h-12 bg-gradient-to-r from-blue-500 to-cyan-600 rounded-lg flex items-center justify-center mb-4 shadow-lg shadow-blue-500/50">
+                        <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/>
+                        </svg>
+                    </div>
+                    <h3 class="text-xl font-bold mb-4 text-blue-400">版本控制</h3>
+                    <ul class="space-y-3 text-gray-300 text-sm">
+                        <li class="flex items-start">
+                            <span class="w-2 h-2 bg-blue-500 rounded-full mr-3 mt-2 flex-shrink-0"></span>
+                            <span>Git</span>
+                        </li>
+                        <li class="flex items-start">
+                            <span class="w-2 h-2 bg-blue-500 rounded-full mr-3 mt-2 flex-shrink-0"></span>
+                            <span>GitHub</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="bg-slate-950 rounded-xl p-8 tech-border transition duration-300">
+                    <div class="w-12 h-12 bg-gradient-to-r from-cyan-500 to-blue-600 rounded-lg flex items-center justify-center mb-4 shadow-lg shadow-cyan-500/50">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5h12M9 3v2m1.048 9.5A18.022 18.022 0 016.412 9m6.088 9h7M11 21l5-10 5 10M12.751 5C11.783 10.77 8.07 15.61 3 18.129"/>
+                        </svg>
+                    </div>
+                    <h3 class="text-xl font-bold mb-4 text-cyan-400">語言能力</h3>
+                    <div class="space-y-4">
+                        <div>
+                            <div class="flex justify-between text-sm mb-2">
+                                <span class="text-gray-300">中文</span>
+                                <span class="text-cyan-400">母語</span>
+                            </div>
+                            <div class="w-full bg-slate-800 rounded-full h-2">
+                                <div class="bg-gradient-to-r from-cyan-500 to-blue-600 h-2 rounded-full" style="width: 100%"></div>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-sm mb-2">
+                                <span class="text-gray-300">英文</span>
+                                <span class="text-cyan-400">中等</span>
+                            </div>
+                            <div class="w-full bg-slate-800 rounded-full h-2">
+                                <div class="bg-gradient-to-r from-cyan-500 to-blue-600 h-2 rounded-full" style="width: 60%"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-slate-950 rounded-xl p-8 tech-border transition duration-300">
+                    <div class="w-12 h-12 bg-gradient-to-r from-blue-500 to-cyan-600 rounded-lg flex items-center justify-center mb-4 shadow-lg shadow-blue-500/50">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/>
+                        </svg>
+                    </div>
+                    <h3 class="text-xl font-bold mb-4 text-blue-400">軟實力</h3>
+                    <ul class="space-y-3 text-gray-300 text-sm">
+                        <li class="flex items-start">
+                            <span class="w-2 h-2 bg-blue-500 rounded-full mr-3 mt-2 flex-shrink-0"></span>
+                            <span>團隊合作與溝通</span>
+                        </li>
+                        <li class="flex items-start">
+                            <span class="w-2 h-2 bg-blue-500 rounded-full mr-3 mt-2 flex-shrink-0"></span>
+                            <span>問題解決能力</span>
+                        </li>
+                        <li class="flex items-start">
+                            <span class="w-2 h-2 bg-blue-500 rounded-full mr-3 mt-2 flex-shrink-0"></span>
+                            <span>持續學習與探索</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="projects" class="min-h-screen flex items-center bg-slate-950 py-32">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
+            <h2 class="text-4xl md:text-5xl font-bold mb-4 text-center bg-gradient-to-r from-cyan-400 to-blue-500 bg-clip-text text-transparent">
+                研究作品
+            </h2>
+            <p class="text-center text-gray-400 mb-12 max-w-2xl mx-auto">
+                結合影像處理與機器學習技術，實現自動化分析與視覺化應用
+            </p>
+            
+            <div class="grid md:grid-cols-2 gap-8 max-w-5xl mx-auto">
+                
+                <div class="md:col-span-2 group bg-slate-900 rounded-xl overflow-hidden tech-border transition duration-300 hover:shadow-cyan-500/20 hover:shadow-2xl">
+                    <div class="h-96 relative overflow-hidden bg-slate-950 group cursor-zoom-in"
+                        onclick="openMediaModal('video', 'vid/demo_tb.mp4')"> 
+                        
+                        <div class="absolute inset-0 overflow-hidden">
+                            <video 
+                                class="w-full h-full object-cover opacity-30 blur-xl scale-110 pointer-events-none"
+                                autoplay loop muted playsinline>
+                                <source src="vid/demo_tb.mp4" type="video/mp4">
+                            </video>
+                        </div>
+
+                        <div class="absolute inset-0 flex items-center justify-center z-10 p-4">
+                            <video 
+                                class="h-full w-auto max-w-full rounded-lg shadow-2xl shadow-black/50 object-contain pointer-events-none"
+                                autoplay loop muted playsinline>
+                                <source src="vid/demo_tb.mp4" type="video/mp4">
+                            </video>
+                        </div>
+                        
+                        <div class="absolute inset-0 flex items-center justify-center bg-black/0 group-hover:bg-black/30 transition-all duration-300 z-30">
+                            <div class="w-16 h-16 bg-white/10 backdrop-blur-md border border-white/20 rounded-full flex items-center justify-center opacity-0 scale-50 group-hover:opacity-100 group-hover:scale-100 transition-all duration-300 hover:bg-cyan-500 hover:border-cyan-400">
+                                <svg class="w-8 h-8 text-white ml-1" fill="currentColor" viewBox="0 0 24 24">
+                                    <path d="M8 5v14l11-7z"/>
+                                </svg>
+                            </div>
+                        </div>
+
+                        <div class="absolute bottom-0 left-0 p-8 z-20 pointer-events-none">
+                            <div class="flex items-center gap-3 mb-2">
+                                <span class="px-3 py-1 bg-cyan-500 text-slate-950 text-xs font-bold rounded-full shadow-lg">
+                                    DEMO
+                                </span>
+                                <span class="text-cyan-300 text-sm font-medium tracking-wider uppercase opacity-0 group-hover:opacity-100 transition duration-500 translate-y-2 group-hover:translate-y-0">
+                                    點擊全螢幕播放
+                                </span>
+                            </div>
+                            <h3 class="text-3xl font-bold text-white mb-1 shadow-black drop-shadow-md text-shadow">
+                                碩士論文研究展示
+                            </h3>
+                        </div>
+                    </div>
+                    
+                    <div class="p-8 border-t border-slate-800">
+                        <h3 class="text-2xl font-bold mb-3 text-cyan-400">排球比賽轉播影像之場地自動分割與幾何校正研究</h3>
+                        
+                        <p class="text-gray-300 mb-6 leading-relaxed">
+                            這是我的碩士論文研究主軸。針對轉播視角多變的問題，我提出了一套基於<span class="text-cyan-400 font-semibold">高斯混合模型 (GMM)</span> 與 <span class="text-cyan-400 font-semibold">單應性矩陣 (Homography)</span> 的自動化校正流程，能精準地將 2D 轉播畫面中的場地線條映射至標準平面，為戰術分析提供統一的空間基準。
+                        </p>
+
+                        <div class="mb-6 p-4 rounded-lg bg-amber-500/5 border border-amber-500/20">
+                            <h4 class="text-amber-400 font-bold mb-3 flex items-center">
+                                <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                </svg>
+                                Demo 展示與論文範圍說明
+                            </h4>
+                            <div class="space-y-3 text-sm">
+                                <div class="flex gap-3">
+                                    <span class="flex-shrink-0 px-2 py-0.5 bg-cyan-500/10 text-cyan-400 rounded border border-cyan-500/20 h-fit font-mono">論文核心</span>
+                                    <p class="text-gray-400">
+                                        專注於 <span class="text-gray-200">場地分割與幾何校正</span>。解決鏡頭移動時的場地座標轉換問題。
+                                    </p>
+                                </div>
+                                <div class="flex gap-3">
+                                    <span class="flex-shrink-0 px-2 py-0.5 bg-purple-500/10 text-purple-400 rounded border border-purple-500/20 h-fit font-mono">系統整合</span>
+                                    <p class="text-gray-400">
+                                        Demo 影片整合了我碩一開發的 <span class="text-gray-200">球員追蹤模型 (YOLO + DeepEIoU)</span>。將追蹤到的球員座標，透過研究的校正矩陣轉換至平面圖，<strong class="text-gray-200">藉此驗證校正演算法在實際戰術分析中的應用價值。</strong>
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="bg-cyan-500/5 border border-cyan-500/20 rounded-lg p-4">
+                            <h4 class="text-cyan-400 font-semibold mb-2 flex items-center">
+                                <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                                </svg>
+                                技術與成果
+                            </h4>
+                            <ul class="space-y-2 text-gray-300 text-sm">
+                                <li class="flex items-start">
+                                    <span class="text-cyan-400 mr-2">•</span>
+                                    <span>核心演算法：運用高斯混合模型進行場地區域分割</span>
+                                </li>
+                                <li class="flex items-start">
+                                    <span class="text-cyan-400 mr-2">•</span>
+                                    <span>數學模型：透過單應性矩陣實現精確的幾何校正與平面轉換</span>
+                                </li>
+                                <li class="flex items-start">
+                                    <span class="text-purple-400 mr-2">•</span>
+                                    <span>應用驗證：整合深度學習物件偵測 (YOLO)，實現即時球員定位視覺化</span>
+                                </li>
+                            </ul>
+                        </div>
+
+                        <div class="flex flex-wrap gap-2 mt-6">
+                            <span class="px-3 py-1 bg-cyan-500/10 border border-cyan-500/30 rounded-full text-cyan-400 text-xs">#Gaussian Mixture Model</span>
+                            <span class="px-3 py-1 bg-cyan-500/10 border border-cyan-500/30 rounded-full text-cyan-400 text-xs">#Image Processing</span>
+                            <span class="px-3 py-1 bg-cyan-500/10 border border-cyan-500/30 rounded-full text-cyan-400 text-xs">#Homography</span>
+                            
+                            <span class="px-3 py-1 bg-purple-500/10 border border-purple-500/30 rounded-full text-purple-400 text-xs">#YOLOv9 (應用)</span>
+                            <span class="px-3 py-1 bg-purple-500/10 border border-purple-500/30 rounded-full text-purple-400 text-xs">#DeepEIoU (應用)</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="group bg-slate-900 rounded-xl overflow-hidden tech-border transition duration-300 hover:shadow-cyan-500/20 hover:shadow-2xl">
+                    
+                    <div class="h-56 bg-gradient-to-br from-slate-800 to-slate-900 relative overflow-hidden group-hover:bg-slate-800 transition-colors duration-300 cursor-zoom-in"
+                        onclick="openMediaModal('image', 'img/web-project.png')">
+                        
+                        <div class="absolute top-0 right-0 w-32 h-32 bg-blue-500/10 rounded-full blur-2xl -mr-10 -mt-10 transition-all duration-500 group-hover:bg-blue-500/20"></div>
+
+                        <div class="absolute inset-x-6 top-8 bottom-0 bg-slate-950 rounded-t-lg border-t border-l border-r border-slate-700 shadow-2xl transform translate-y-2 transition-transform duration-500 group-hover:translate-y-0">
+                            
+                            <div class="h-8 bg-slate-900 border-b border-slate-800 flex items-center px-4 gap-2">
+                                <div class="w-3 h-3 rounded-full bg-red-500/80"></div>
+                                <div class="w-3 h-3 rounded-full bg-yellow-500/80"></div>
+                                <div class="w-3 h-3 rounded-full bg-green-500/80"></div>
+                                <div class="ml-2 w-full h-4 bg-slate-800/50 rounded-full flex max-w-[120px]"></div>
+                            </div>
+
+                            <div class="w-full h-full relative overflow-hidden bg-slate-800 group/image">
+                                <img 
+                                    src="img/web-project.png" 
+                                    alt="前端專案截圖" 
+                                    class="w-full h-full object-cover object-top group-hover:object-bottom transition-all duration-[3000ms] ease-in-out"
+                                >
+                                
+                                <div class="absolute inset-0 flex items-center justify-center bg-black/0 group-hover/image:bg-black/20 transition-all duration-300">
+                                    <div class="w-12 h-12 bg-black/60 backdrop-blur rounded-full flex items-center justify-center opacity-0 scale-50 group-hover/image:opacity-100 group-hover/image:scale-100 transition-all duration-300">
+                                        <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM10 7v3m0 0v3m0-3h3m-3 0H7"/>
+                                        </svg>
+                                    </div>
+                                </div>
+
+                                <div class="absolute inset-0 flex items-center justify-center text-slate-600 text-sm z-[-1]">
+                                    載入圖片中...
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="p-6 border-t border-slate-800 relative z-10 bg-slate-900">
+                        <h3 class="text-xl font-bold mb-2 text-blue-400 group-hover:text-blue-300 transition-colors">
+                            前端互動網頁開發
+                        </h3>
+                        <p class="text-gray-400 mb-4 text-sm line-clamp-2">
+                            協助開發教育相關網頁應用，專注於使用者體驗與流暢的互動設計。使用現代化前端技術建構 RWD 響應式介面。
+                        </p>
+                        <div class="flex flex-wrap gap-2">
+                            <span class="px-3 py-1 bg-blue-500/10 border border-blue-500/30 rounded-full text-blue-400 text-xs">#HTML5</span>
+                            <span class="px-3 py-1 bg-blue-500/10 border border-blue-500/30 rounded-full text-blue-400 text-xs">#CSS3</span>
+                            <span class="px-3 py-1 bg-blue-500/10 border border-blue-500/30 rounded-full text-blue-400 text-xs">#JavaScript</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="group bg-slate-900 rounded-xl overflow-hidden tech-border transition duration-300">
+                    <div class="h-48 bg-gradient-to-br from-cyan-500/20 to-blue-600/20 flex items-center justify-center relative overflow-hidden">
+                        <div class="absolute inset-0 bg-gradient-to-br from-cyan-900/50 to-blue-900/50"></div>
+                        <svg class="w-20 h-20 text-cyan-400 relative z-10" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"/>
+                        </svg>
+                    </div>
+                    <div class="p-6">
+                        <h3 class="text-xl font-bold mb-2 text-cyan-400">更多專案開發中</h3>
+                        <p class="text-gray-400 mb-4 text-sm">持續探索 AI 與影像技術的結合，開發更多實務應用專案</p>
+                        <div class="flex flex-wrap gap-2">
+                            <span class="px-3 py-1 bg-cyan-500/10 border border-cyan-500/30 rounded-full text-cyan-400 text-xs">#Python</span>
+                            <span class="px-3 py-1 bg-cyan-500/10 border border-cyan-500/30 rounded-full text-cyan-400 text-xs">#Machine Learning</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="contact" class="min-h-screen flex items-center bg-slate-900 py-32">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
+            <h2 class="text-4xl md:text-5xl font-bold mb-4 text-center bg-gradient-to-r from-cyan-400 to-blue-500 bg-clip-text text-transparent">
+                聯絡方式
+            </h2>
+            <p class="text-center text-gray-400 mb-12">歡迎與我討論合作機會或技術交流！</p>
+            
+            
+            <div class="grid md:grid-cols-3 gap-6 max-w-5xl mx-auto mb-12">  
+                <div class="flex items-center space-x-4 bg-slate-950 rounded-xl p-6 tech-border transition duration-300">
+                    <div class="w-12 h-12 bg-gradient-to-r from-cyan-500 to-blue-600 rounded-lg flex items-center justify-center flex-shrink-0 shadow-lg shadow-cyan-500/50">
+                        <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <h3 class="font-semibold mb-1 text-cyan-400 text-sm">GitHub</h3>
+                        <a href="https://github.com/fs-huang" target="_blank" class="text-gray-300 hover:text-cyan-400 transition duration-300 text-sm">github.com/fs-huang</a>
+                    </div>
+                </div>
+
+                <div class="flex items-center space-x-4 bg-slate-950 rounded-xl p-6 tech-border transition duration-300">
+                    <div class="w-12 h-12 bg-gradient-to-r from-blue-500 to-cyan-600 rounded-lg flex items-center justify-center flex-shrink-0 shadow-lg shadow-blue-500/50">
+                        <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <h3 class="font-semibold mb-1 text-blue-400 text-sm">LinkedIn</h3>
+                        <a href="https://www.linkedin.com/in/fshuang" target="_blank" class="text-gray-300 hover:text-blue-400 transition duration-300 text-sm">linkedin.com/in/fshuang</a>
+                    </div>
+                </div>
+
+                <div class="flex items-center space-x-4 bg-slate-950 rounded-xl p-6 tech-border transition duration-300">
+                    <div class="w-12 h-12 bg-gradient-to-r from-cyan-500 to-blue-600 rounded-lg flex items-center justify-center flex-shrink-0 shadow-lg shadow-cyan-500/50">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+                        </svg>
+                    </div>
+                    <div class="overflow-hidden"> <h3 class="font-semibold mb-1 text-cyan-400 text-sm">Email</h3>
+                        <a href="mailto:huang96061@gmail.com" class="text-gray-300 hover:text-cyan-400 transition duration-300 text-sm truncate block">huang96061@gmail.com</a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="text-center bg-slate-950 rounded-2xl p-8 tech-border max-w-2xl mx-auto">
+                <div class="mb-6">
+                    <svg class="w-16 h-16 mx-auto text-cyan-400 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                    </svg>
+                    <h3 class="text-2xl font-bold text-cyan-400 mb-2">完整履歷</h3>
+                    <p class="text-gray-400">想了解更多詳細資訊？歡迎下載我的完整履歷</p>
+                </div>
+                <a href="resume.pdf" target="_blank" class="inline-flex items-center px-8 py-4 bg-gradient-to-r from-cyan-500 to-blue-600 text-white rounded-lg font-semibold hover:scale-105 transition duration-300 shadow-lg shadow-cyan-500/50">
+                    <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                    </svg>
+                    觀看完整履歷
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <footer class="bg-slate-950 border-t border-slate-800 py-8">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row justify-between items-center">
+                <p class="text-gray-400 text-sm mb-4 md:mb-0">
+                    © 2025 黃富祥. All rights reserved.
+                </p>
+                <div class="flex space-x-6">
+                    <a href="https://github.com/fs-huang" target="_blank" class="text-gray-400 hover:text-cyan-400 transition duration-300">
+                        <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/>
+                        </svg>
+                    </a>
+                    <a href="https://www.linkedin.com/in/fshuang" target="_blank" class="text-gray-400 hover:text-cyan-400 transition duration-300">
+                        <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z"/>
+                        </svg>
+                    </a>
+                    <a href="mailto:huang96061@gmail.com" class="text-gray-400 hover:text-cyan-400 transition duration-300">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+                        </svg>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <div id="media-modal" class="fixed inset-0 z-[100] hidden" aria-labelledby="modal-title" role="dialog" aria-modal="true">
+        <div class="absolute inset-0 bg-slate-950/90 backdrop-blur-sm transition-opacity opacity-0" id="modal-backdrop" onclick="closeMediaModal()"></div>
+
+        <div class="relative min-h-screen flex items-center justify-center p-4">
+            <button onclick="closeMediaModal()" class="absolute top-6 right-6 text-gray-400 hover:text-white z-50 transition-colors p-2 bg-black/50 rounded-full">
+                <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+            </button>
+
+            <img id="modal-image" src="" alt="Preview" class="hidden max-w-full max-h-[90vh] rounded-lg shadow-2xl scale-95 opacity-0 transition-all duration-300 object-contain select-none">
+            
+            <video id="modal-video" class="hidden max-w-full max-h-[90vh] rounded-lg shadow-2xl scale-95 opacity-0 transition-all duration-300" controls autoplay loop playsinline>
+                <source src="" type="video/mp4">
+            </video>
+        </div>
+    </div>
+
+    <script>
+        // --- 強制回到頂端 ---
+        if (history.scrollRestoration) {
+            history.scrollRestoration = 'manual';
+        }
+        window.scrollTo(0, 0);
+
+        // --- 多媒體 Modal 控制邏輯 (圖片 + 影片) ---
+        const modal = document.getElementById('media-modal');
+        const modalBackdrop = document.getElementById('modal-backdrop');
+        const modalImg = document.getElementById('modal-image');
+        const modalVideo = document.getElementById('modal-video');
+
+        function openMediaModal(type, src) {
+            // 1. 重置顯示狀態
+            modalImg.classList.add('hidden');
+            modalVideo.classList.add('hidden');
+            
+            // 2. 根據類型設定內容
+            if (type === 'image') {
+                modalImg.src = src;
+                modalImg.classList.remove('hidden');
+                // 動畫相關 class
+                setTimeout(() => {
+                    modalImg.classList.remove('opacity-0', 'scale-95');
+                    modalImg.classList.add('scale-100');
+                }, 10);
+            } else if (type === 'video') {
+                modalVideo.src = src;
+                modalVideo.classList.remove('hidden');
+                // 確保影片播放
+                modalVideo.play();
+                // 動畫相關 class
+                setTimeout(() => {
+                    modalVideo.classList.remove('opacity-0', 'scale-95');
+                    modalVideo.classList.add('scale-100');
+                }, 10);
+            }
+
+            // 3. 顯示 Modal
+            modal.classList.remove('hidden');
+            setTimeout(() => {
+                modalBackdrop.classList.remove('opacity-0');
+            }, 10);
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeMediaModal() {
+            modalBackdrop.classList.add('opacity-0');
+            
+            // 處理圖片動畫
+            if (!modalImg.classList.contains('hidden')) {
+                modalImg.classList.add('opacity-0', 'scale-95');
+                modalImg.classList.remove('scale-100');
+            }
+            // 處理影片動畫與暫停
+            if (!modalVideo.classList.contains('hidden')) {
+                modalVideo.classList.add('opacity-0', 'scale-95');
+                modalVideo.classList.remove('scale-100');
+                modalVideo.pause(); // 關閉時暫停影片
+            }
+
+            setTimeout(() => {
+                modal.classList.add('hidden');
+                modalImg.src = '';
+                modalVideo.src = '';
+                document.body.style.overflow = 'auto';
+            }, 300);
+        }
+
+        document.addEventListener('keydown', function(event) {
+            if (event.key === "Escape" && !modal.classList.contains('hidden')) {
+                closeMediaModal();
+            }
+        });
+
+        // --- 手機選單切換 ---
+        const mobileMenuButton = document.getElementById('mobile-menu-button');
+        const mobileMenu = document.getElementById('mobile-menu');
+        
+        mobileMenuButton.addEventListener('click', () => {
+            mobileMenu.classList.toggle('hidden');
+        });
+
+        // Close mobile menu when clicking on a link
+        const mobileMenuLinks = mobileMenu.querySelectorAll('a');
+        mobileMenuLinks.forEach(link => {
+            link.addEventListener('click', () => {
+                mobileMenu.classList.add('hidden');
+            });
+        });
+
+        // Smooth scrolling for anchor links with offset for fixed navbar
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const targetId = this.getAttribute('href');
+                const target = document.querySelector(targetId);
+                
+                if (target) {
+                    const targetPosition = target.getBoundingClientRect().top + window.pageYOffset;
+                    
+                    window.scrollTo({
+                        top: targetPosition,
+                        behavior: 'smooth'
+                    });
+                }
+            });
+        });
+
+        // Add scroll reveal animation
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -100px 0px'
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.style.opacity = '1';
+                    entry.target.style.transform = 'translateY(0)';
+                }
+            });
+        }, observerOptions);
+
+        // Observe all sections
+        document.querySelectorAll('section').forEach(section => {
+            section.style.opacity = '0';
+            section.style.transform = 'translateY(20px)';
+            section.style.transition = 'opacity 0.6s ease-out, transform 0.6s ease-out';
+            observer.observe(section);
+        });
+    </script>
+</body>
+</html>
